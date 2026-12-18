@@ -5571,4 +5571,10 @@ B - imported</value>
   <data name="Chameleon_UsbLedAnimationsHint" xml:space="preserve">
     <value>Idle breathing while powered and running lines while the serial port is open</value>
   </data>
+  <data name="Chameleon_LedBrightness" xml:space="preserve">
+    <value>LED brightness</value>
+  </data>
+  <data name="Chameleon_LedBrightnessHint" xml:space="preserve">
+    <value>Dims every LED animation and the slot indicator.</value>
+  </data>
 </root>

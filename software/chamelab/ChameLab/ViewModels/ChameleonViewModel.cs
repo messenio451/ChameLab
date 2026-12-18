@@ -95,7 +95,7 @@ public sealed class ChameleonViewModel : PageViewModelBase
                 Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = OnActivatedAsync());
                 return;
             }
-            if (e.PropertyName is nameof(AnimationMode) or nameof(UsbLedAnimations) or nameof(SleepTimeout) or nameof(ButtonAShort)
+            if (e.PropertyName is nameof(AnimationMode) or nameof(UsbLedAnimations) or nameof(LedBrightnessLevel) or nameof(SleepTimeout) or nameof(ButtonAShort)
                 or nameof(ButtonBShort) or nameof(ButtonALong) or nameof(ButtonBLong)
                 or nameof(LongPressThreshold) or nameof(BlePairingEnabled) or nameof(BlePin))
             {
@@ -274,6 +274,32 @@ public sealed class ChameleonViewModel : PageViewModelBase
 
     public bool SupportsUsbLedAnimations { get; private set; } = true;
 
+    /// <summary>LED brightness level: 0 = 100%, 15 = 10%.</summary>
+    public int LedBrightnessLevel
+    {
+        get;
+        set
+        {
+            var level = Math.Clamp(value, 0, 15);
+            if (field == level) return;
+            this.RaiseAndSetIfChanged(ref field, level);
+            this.RaisePropertyChanged(nameof(LedBrightnessPercent));
+            this.RaisePropertyChanged(nameof(LedBrightnessSlider));
+        }
+    }
+
+    public double LedBrightnessSlider
+    {
+        get => LedBrightnessLevel;
+        set => LedBrightnessLevel = (int)Math.Round(value);
+    }
+
+    private static readonly int[] LedBrightnessPercents =
+        [100, 79, 63, 50, 39, 31, 25, 20, 16, 12, 10, 8, 6, 5, 4, 3];
+
+    public int LedBrightnessPercent => LedBrightnessPercents[Math.Clamp(LedBrightnessLevel, 0, 15)];
+    public bool SupportsLedBrightness { get; private set; } = true;
+
     public int SleepTimeout
     {
         get;
@@ -344,12 +370,12 @@ public sealed class ChameleonViewModel : PageViewModelBase
 
     // Settings as loaded or last persisted; a complete PIN is saved independently.
     private readonly record struct Values(
-        AnimationMode AnimationMode, bool UsbLedAnimations, int SleepTimeout,
+        AnimationMode AnimationMode, bool UsbLedAnimations, int LedBrightnessLevel, int SleepTimeout,
         ButtonPressFunction ButtonAShort, ButtonPressFunction ButtonBShort,
         ButtonPressFunction ButtonALong, ButtonPressFunction ButtonBLong,
         int LongPressThreshold, bool BlePairingEnabled);
 
-    private Values Current => new(AnimationMode, UsbLedAnimations, SleepTimeout, ButtonAShort, ButtonBShort,
+    private Values Current => new(AnimationMode, UsbLedAnimations, LedBrightnessLevel, SleepTimeout, ButtonAShort, ButtonBShort,
         ButtonALong, ButtonBLong, LongPressThreshold, BlePairingEnabled);
 
     public ICommand AskResetCommand { get; }
@@ -559,6 +585,10 @@ public sealed class ChameleonViewModel : PageViewModelBase
         var hasUsbLed = false;
         try { usbLed = await client.GetUsbLedAnimationsAsync(); hasUsbLed = true; }
         catch { /* older firmware */ }
+        var ledBrightness = 0;
+        var hasLedBrightness = false;
+        try { ledBrightness = await client.GetLedBrightnessAsync(); hasLedBrightness = true; }
+        catch { /* older firmware */ }
         var sleep = await client.GetSleepTimeoutAsync();
         var a = await client.GetButtonConfigAsync(ButtonType.A, longPress: false);
         var b = await client.GetButtonConfigAsync(ButtonType.B, longPress: false);
@@ -584,6 +614,8 @@ public sealed class ChameleonViewModel : PageViewModelBase
                 AnimationMode = anim;
                 UsbLedAnimations = usbLed;
                 SupportsUsbLedAnimations = hasUsbLed;
+                LedBrightnessLevel = ledBrightness;
+                SupportsLedBrightness = hasLedBrightness;
                 SleepTimeout = sleep;
                 ButtonAShort = a;
                 ButtonBShort = b;
@@ -645,6 +677,7 @@ public sealed class ChameleonViewModel : PageViewModelBase
             var hasThreshold = SupportsLongPressThreshold;
             var hasBle = SupportsBle;
             var hasUsbLed = SupportsUsbLedAnimations;
+            var hasLedBrightness = SupportsLedBrightness;
             var retry = _settingsNeedRetry;
             _settingsNeedRetry = true;
             ClearError();
@@ -654,6 +687,8 @@ public sealed class ChameleonViewModel : PageViewModelBase
                 if (retry || values.AnimationMode != saved.AnimationMode) await client.SetAnimationModeAsync(values.AnimationMode);
                 if (hasUsbLed && (retry || values.UsbLedAnimations != saved.UsbLedAnimations))
                     await client.SetUsbLedAnimationsAsync(values.UsbLedAnimations);
+                if (hasLedBrightness && (retry || values.LedBrightnessLevel != saved.LedBrightnessLevel))
+                    await client.SetLedBrightnessAsync(values.LedBrightnessLevel);
                 if (retry || values.SleepTimeout != saved.SleepTimeout) await client.SetSleepTimeoutAsync(values.SleepTimeout);
                 if (retry || values.ButtonAShort != saved.ButtonAShort) await client.SetButtonConfigAsync(ButtonType.A, false, values.ButtonAShort);
                 if (retry || values.ButtonBShort != saved.ButtonBShort) await client.SetButtonConfigAsync(ButtonType.B, false, values.ButtonBShort);

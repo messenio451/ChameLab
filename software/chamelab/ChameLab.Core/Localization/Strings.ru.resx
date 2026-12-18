@@ -5568,4 +5568,10 @@ B - импортируемый объект</value>
   <data name="Chameleon_UsbLedAnimationsHint" xml:space="preserve">
     <value>Дышуший эффект при подключении, бегущие линии при открытом серийном порте</value>
   </data>
+ <data name="Chameleon_LedBrightness" xml:space="preserve">
+   <value>Яркость светодиодов</value>
+ </data>
+ <data name="Chameleon_LedBrightnessHint" xml:space="preserve">
+   <value>Приглушает все LED-анимации и индикатор слота.</value>
+ </data>
 </root>
