@@ -53,6 +53,8 @@
 #define DATA_CMD_GET_BATTERY_INFO_EX            (1043)
 #define DATA_CMD_GET_USB_LED_ANIMATIONS         (1044)
 #define DATA_CMD_SET_USB_LED_ANIMATIONS         (1045)
+#define DATA_CMD_GET_LED_BRIGHTNESS            (1046)
+#define DATA_CMD_SET_LED_BRIGHTNESS            (1047)
 
 // ChameLab-specific commands, numbered away from upstream's so new upstream
 // commands never collide with them.

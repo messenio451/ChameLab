@@ -3328,6 +3328,17 @@ public sealed partial class ChameleonClient(ChameleonConnection conn)
     public Task SetUsbLedAnimationsAsync(bool enabled, CancellationToken ct = default) =>
         conn.SendExpectAsync(Command.SetUsbLedAnimations, Status.Success, [enabled ? (byte)1 : (byte)0], ct: ct);
 
+    /// <summary>LED brightness level: 0 = 100%, 15 = 10%.</summary>
+    public async Task<int> GetLedBrightnessAsync(CancellationToken ct = default)
+    {
+        var f = await conn.SendExpectAsync(Command.GetLedBrightness, Status.Success, ct: ct);
+        return f.Data.Length > 0 ? Math.Min((int)f.Data[0], 15) : 0;
+    }
+
+    public Task SetLedBrightnessAsync(int level, CancellationToken ct = default) =>
+        conn.SendExpectAsync(Command.SetLedBrightness, Status.Success,
+            [(byte)Math.Clamp(level, 0, 15)], ct: ct);
+
     public async Task<int> GetSleepTimeoutAsync(CancellationToken ct = default)
     {
         var f = await conn.SendExpectAsync(Command.GetSleepTimeout, Status.Success, ct: ct);

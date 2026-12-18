@@ -456,6 +456,21 @@
                               IsChecked="{Binding UsbLedAnimations}" />
               </c:SettingRow>
 
+              <!-- Global LED brightness -->
+              <c:SettingRow Classes="setting" IsVisible="{Binding SupportsLedBrightness}">
+                <Border Classes="iconwell blue">
+                  <PathIcon Data="{StaticResource Icon.led}" />
+                </Border>
+                <TextBlock Text="{x:Static loc:Strings.Chameleon_LedBrightness}" FontWeight="SemiBold" />
+                <TextBlock Classes="caption" Text="{x:Static loc:Strings.Chameleon_LedBrightnessHint}" />
+                <StackPanel Spacing="2" MinWidth="190">
+                  <Slider Minimum="0" Maximum="15" TickFrequency="1" IsSnapToTickEnabled="True"
+                          Value="{Binding LedBrightnessSlider, Mode=TwoWay}" />
+                  <TextBlock Classes="caption" HorizontalAlignment="Right"
+                             Text="{Binding LedBrightnessPercent, StringFormat={}{0}%}" />
+                </StackPanel>
+              </c:SettingRow>
+
               <!-- Sleep timeout -->
               <c:SettingRow Classes="setting">
                 <Border Classes="iconwell blue">

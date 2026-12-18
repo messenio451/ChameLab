@@ -3,6 +3,7 @@
 #include "hw_connect.h"
 #include "bsp_delay.h"
 #include "rgb_marquee.h"
+#include "settings.h"
 #include "bsp_time.h"
 
 
@@ -75,9 +76,19 @@ void rgb_marquee_reset(void) {
     rgb_marquee_usb_open_step = 0;
 }
 
+// One global scale for every animation, logarithmic so the low end stays useful:
+// level 0 = 100%, level 15 = 3%.
+static const uint8_t m_led_brightness_percent[16] = {
+    100, 79, 63, 50, 39, 31, 25, 20, 16, 12, 10, 8, 6, 5, 4, 3
+};
+
+static float led_brightness_gain(void) {
+    return m_led_brightness_percent[settings_get_led_brightness()] / 100.0f;
+}
+
 // The RGB lines are active low; nrfx keeps an inverted pin high while the PWM is not running
 static uint16_t rgb_channel_duty(uint8_t level, float gain) {
-    float duty = powf(level / 255.0f, RGB_GAMMA) * gain;
+    float duty = powf(level / 255.0f, RGB_GAMMA) * gain * led_brightness_gain();
     if (duty > 1.0f) duty = 1.0f;
     return (uint16_t)(duty * RGB_PWM_TOP + 0.5f);
 }
@@ -152,7 +163,8 @@ bool rgb_slot_indicator_is_shown(void) {
 
 // Brightness to PWM value
 uint16_t get_pwmduty(uint8_t light_level) {
-    return PWM_MAX - (PWM_MAX * pow(((double)light_level / LIGHT_LEVEL_MAX), 2.2));
+    double on = PWM_MAX * pow(((double)light_level / LIGHT_LEVEL_MAX), 2.2) * led_brightness_gain();
+    return (uint16_t)(PWM_MAX - on);
 }
 
 // 4 Lights and the level of brightness levels (no return)

@@ -52,6 +52,8 @@ public enum Command : ushort
     GetBatteryInfoEx = 1043,
     GetUsbLedAnimations = 1044,
     SetUsbLedAnimations = 1045,
+    GetLedBrightness = 1046,
+    SetLedBrightness = 1047,
 
     // ChameLab-specific, numbered away from upstream's commands
     SetSlotColor = 1900,

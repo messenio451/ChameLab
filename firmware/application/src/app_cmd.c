@@ -185,6 +185,17 @@ static data_frame_tx_t *cmd_processor_set_usb_led_animations(uint16_t cmd, uint1
     return data_frame_make(cmd, STATUS_SUCCESS, 0, NULL);
 }
 
+static data_frame_tx_t *cmd_processor_get_led_brightness(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    uint8_t level = settings_get_led_brightness();
+    return data_frame_make(cmd, STATUS_SUCCESS, 1, &level);
+}
+
+static data_frame_tx_t *cmd_processor_set_led_brightness(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    if (length != 1 || data[0] > 15) return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    settings_set_led_brightness(data[0]);
+    return data_frame_make(cmd, STATUS_SUCCESS, 0, NULL);
+}
+
 static data_frame_tx_t *cmd_processor_device_state(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
     if (length > 1 || (length == 1 && data[0] > 1)) return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
     if (length == 1) device_state_subscribe(data[0] != 0);
@@ -4603,6 +4614,8 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_GET_ANIMATION_MODE,           NULL,                        cmd_processor_get_animation_mode,            NULL                   },
     {    DATA_CMD_GET_USB_LED_ANIMATIONS,       NULL,                        cmd_processor_get_usb_led_animations,        NULL                   },
     {    DATA_CMD_SET_USB_LED_ANIMATIONS,       NULL,                        cmd_processor_set_usb_led_animations,        NULL                   },
+    {    DATA_CMD_GET_LED_BRIGHTNESS,           NULL,                        cmd_processor_get_led_brightness,            NULL                   },
+    {    DATA_CMD_SET_LED_BRIGHTNESS,           NULL,                        cmd_processor_set_led_brightness,            NULL                   },
     {    DATA_CMD_GET_GIT_VERSION,              NULL,                        cmd_processor_get_git_version,               NULL                   },
     {    DATA_CMD_GET_ACTIVE_SLOT,              NULL,                        cmd_processor_get_active_slot,               NULL                   },
     {    DATA_CMD_GET_SLOT_INFO,                NULL,                        cmd_processor_get_slot_info,                 NULL                   },

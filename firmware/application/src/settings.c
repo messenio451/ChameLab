@@ -67,6 +67,7 @@ void settings_init_config(void) {
     settings_update_version_for_config();
     config.animation_config = SettingsAnimationModeFull; // add on version1
     config.disable_usb_led_animations = false;
+    config.led_brightness = 0; // 100%
     settings_init_button_press_config();
     settings_init_button_long_press_config();
     settings_init_ble_connect_key_config();
@@ -173,6 +174,14 @@ bool settings_get_disable_usb_led_animations(void) {
 
 void settings_set_disable_usb_led_animations(bool disable) {
     config.disable_usb_led_animations = disable;
+}
+
+uint8_t settings_get_led_brightness(void) {
+    return config.led_brightness > 15 ? 15 : config.led_brightness;
+}
+
+void settings_set_led_brightness(uint8_t level) {
+    config.led_brightness = level > 15 ? 15 : level;
 }
 
 /**
